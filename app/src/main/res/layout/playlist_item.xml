@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@android:color/black">
+
+    <androidx.media3.ui.PlayerView
+        android:id="@+id/player_view"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:use_controller="false" 
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <!-- Right side buttons -->
+    <LinearLayout
+        android:id="@+id/side_buttons"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="80dp"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <ImageButton
+            android:id="@+id/like_button"
+            style="@style/TiktokButton"
+            android:src="@android:drawable/btn_star_big_off" 
+            android:contentDescription="Like"/>
+
+        <TextView
+            android:id="@+id/like_count_text"
+            style="@style/TiktokButtonText"
+            tools:text="1.2M" />
+
+        <ImageButton
+            android:id="@+id/comment_button"
+            style="@style/TiktokButton"
+            android:src="@android:drawable/ic_dialog_email" 
+            android:contentDescription="Comment"/>
+
+        <TextView
+            android:id="@+id/comment_count_text"
+            style="@style/TiktokButtonText"
+            tools:text="5.1K" />
+
+        <ImageButton
+            android:id="@+id/share_button"
+            style="@style/TiktokButton"
+            android:src="@android:drawable/ic_menu_share" 
+            android:contentDescription="Share"/>
+
+        <TextView
+            style="@style/TiktokButtonText"
+            tools:text="2.3K" />
+            
+        <ImageButton
+            android:id="@+id/edit_title_button"
+            style="@style/TiktokButton"
+            android:src="@android:drawable/ic_menu_edit" 
+            android:contentDescription="Edit Title"/>
+
+    </LinearLayout>
+
+    <!-- Bottom Info -->
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="80dp"
+        android:layout_marginBottom="16dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/side_buttons">
+
+        <TextView
+            android:id="@+id/username_text_view"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@username"
+            android:textColor="@android:color/white"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/video_description_text_view"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="Đây là mô tả cho video, có thể dài hơn một chút."
+            android:textColor="@android:color/white"
+            android:textSize="14sp" />
+
+    </LinearLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>
