@@ -1,150 +1,150 @@
 package com.example.newapp;
 
-import android.content.DialogInterface;
-import android.database.Cursor;
+import android.media.MediaPlayer;
 import android.os.Bundle;
-import android.text.TextUtils;
-import android.view.LayoutInflater;
-import android.view.Menu;
-import android.view.MenuItem;
+import android.os.CountDownTimer;
 import android.view.View;
-import android.widget.ListView;
+import android.widget.ImageButton;
+import android.widget.SeekBar;
+import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.annotation.NonNull;
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.appcompat.widget.Toolbar;
 
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-import com.google.android.material.textfield.TextInputEditText;
-import com.google.android.material.textfield.TextInputLayout;
-
-import java.util.ArrayList;
+import java.util.Random;
 
 public class MainActivity extends AppCompatActivity {
 
-    ListView lvCongViec;
-    ArrayList<CongViec> congViecList;
-    CongViecAdapter adapter;
-    DatabaseHelper databaseHelper;
+    TextView txtScoreOne, txtScoreTwo, txtScoreThree;
+    SeekBar skOne, skTwo, skThree;
+    ImageButton ibtnPlay;
+    int scoreOne = 100;
+    int scoreTwo = 100;
+    int scoreThree = 100;
+    
+    MediaPlayer mediaPlayer; // Khai báo trình phát nhạc
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.baitapp);
 
-        Toolbar toolbar = findViewById(R.id.toolbar);
-        setSupportActionBar(toolbar);
-
-        lvCongViec = findViewById(R.id.lvCongViec);
-        congViecList = new ArrayList<>();
-        adapter = new CongViecAdapter(this, R.layout.congviec_item, congViecList);
-        lvCongViec.setAdapter(adapter);
-
-        databaseHelper = new DatabaseHelper(this);
-
-        loadData();
-    }
-
-    private void loadData() {
-        congViecList.clear();
-        Cursor data = databaseHelper.getAllCongViec();
-        while (data.moveToNext()) {
-            int id = data.getInt(0);
-            String ten = data.getString(1);
-            congViecList.add(new CongViec(id, ten));
-        }
-        adapter.notifyDataSetChanged();
-    }
-
-    @Override
-    public boolean onCreateOptionsMenu(Menu menu) {
-        getMenuInflater().inflate(R.menu.main_menu, menu);
-        return super.onCreateOptionsMenu(menu);
-    }
-
-    @Override
-    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
-        if (item.getItemId() == R.id.menu_them) {
-            showMaterialDialog(null, -1);
-        }
-        return super.onOptionsItemSelected(item);
-    }
-
-    // Hiển thị dialog để sửa công việc (được gọi từ Adapter)
-    public void showDialogSuaCongViec(String tenCu, int id) {
-        showMaterialDialog(tenCu, id);
-    }
-
-    // Phương thức chung để hiển thị dialog Thêm hoặc Sửa
-    private void showMaterialDialog(final String tenCu, final int id) {
-        LayoutInflater inflater = LayoutInflater.from(this);
-        View view = inflater.inflate(R.layout.dialog_them_congviec, null);
-        final TextInputLayout tilTenCongViec = view.findViewById(R.id.tilTenCongViec);
-        final TextInputEditText edtTenCongViec = view.findViewById(R.id.edtTenCongViecDialog);
-
-        String dialogTitle = (tenCu == null) ? "Thêm công việc" : "Cập nhật công việc";
-        String positiveButtonText = (tenCu == null) ? "Thêm" : "Cập nhật";
-
-        if (tenCu != null) {
-            edtTenCongViec.setText(tenCu);
+        AnhXa();
+        
+        // --- Cấu hình nhạc nền ---
+        // Đã kích hoạt nhạc nền
+        mediaPlayer = MediaPlayer.create(this, R.raw.music);
+        if (mediaPlayer != null) {
+           mediaPlayer.setLooping(true); // Lặp lại nhạc
+           mediaPlayer.start(); // Bắt đầu phát
         }
 
-        MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(this);
-        builder.setTitle(dialogTitle);
-        builder.setView(view);
-        builder.setPositiveButton(positiveButtonText, (dialog, which) -> {
-            String tenMoi = edtTenCongViec.getText().toString().trim();
-            if (TextUtils.isEmpty(tenMoi)) {
-                // Không cần làm gì ở đây vì listener bên dưới sẽ xử lý
-            } else {
-                if (id == -1) { // Thêm mới
-                    databaseHelper.themCongViec(tenMoi);
-                    Toast.makeText(this, "Đã thêm", Toast.LENGTH_SHORT).show();
-                } else { // Cập nhật
-                    databaseHelper.suaCongViec(id, tenMoi);
-                    Toast.makeText(this, "Đã cập nhật", Toast.LENGTH_SHORT).show();
-                }
-                loadData();
-            }
-        });
-        builder.setNegativeButton("Hủy", (dialog, which) -> dialog.dismiss());
+        // Khóa SeekBar không cho người dùng kéo
+        skOne.setEnabled(false);
+        skTwo.setEnabled(false);
+        skThree.setEnabled(false);
 
-        AlertDialog dialog = builder.create();
-        dialog.show();
+        txtScoreOne.setText(scoreOne + "");
+        txtScoreTwo.setText(scoreTwo + "");
+        txtScoreThree.setText(scoreThree + "");
 
-        // Ghi đè listener của nút Positive để ngăn dialog đóng khi có lỗi
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
-            String tenMoi = edtTenCongViec.getText().toString().trim();
-            if (TextUtils.isEmpty(tenMoi)) {
-                tilTenCongViec.setError("Tên công việc không được để trống");
-            } else {
-                tilTenCongViec.setError(null); // Xóa lỗi nếu có
-                if (id == -1) {
-                    databaseHelper.themCongViec(tenMoi);
-                    Toast.makeText(this, "Đã thêm", Toast.LENGTH_SHORT).show();
-                } else {
-                    databaseHelper.suaCongViec(id, tenMoi);
-                    Toast.makeText(this, "Đã cập nhật", Toast.LENGTH_SHORT).show();
-                }
-                loadData();
-                dialog.dismiss(); // Chỉ đóng dialog khi thành công
+        // Xử lý sự kiện nút Play
+        ibtnPlay.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                // Bắt đầu cuộc đua
+                skOne.setProgress(0);
+                skTwo.setProgress(0);
+                skThree.setProgress(0);
+                
+                ibtnPlay.setEnabled(false); // Khóa nút play khi đang đua
+
+                final CountDownTimer countDownTimer = new CountDownTimer(60000, 100) {
+                    @Override
+                    public void onTick(long millisUntilFinished) {
+                        int number = 5; // Tốc độ tối đa mỗi lần nhảy
+                        Random random = new Random();
+
+                        int one = random.nextInt(number);
+                        int two = random.nextInt(number);
+                        int three = random.nextInt(number);
+
+                        // Kiểm tra WINNER
+                        if (skOne.getProgress() >= skOne.getMax()) {
+                            this.cancel(); // Dừng timer
+                            ibtnPlay.setVisibility(View.VISIBLE);
+                            Toast.makeText(MainActivity.this, "Nhân vật 1 chiến thắng!", Toast.LENGTH_SHORT).show();
+                            CapNhatDiem(1);
+                            ibtnPlay.setEnabled(true);
+                        } else if (skTwo.getProgress() >= skTwo.getMax()) {
+                            this.cancel();
+                            ibtnPlay.setVisibility(View.VISIBLE);
+                            Toast.makeText(MainActivity.this, "Nhân vật 2 chiến thắng!", Toast.LENGTH_SHORT).show();
+                            CapNhatDiem(2);
+                            ibtnPlay.setEnabled(true);
+                        } else if (skThree.getProgress() >= skThree.getMax()) {
+                            this.cancel();
+                            ibtnPlay.setVisibility(View.VISIBLE);
+                            Toast.makeText(MainActivity.this, "Nhân vật 3 chiến thắng!", Toast.LENGTH_SHORT).show();
+                            CapNhatDiem(3);
+                            ibtnPlay.setEnabled(true);
+                        }
+
+                        skOne.setProgress(skOne.getProgress() + one);
+                        skTwo.setProgress(skTwo.getProgress() + two);
+                        skThree.setProgress(skThree.getProgress() + three);
+                    }
+
+                    @Override
+                    public void onFinish() {
+                        // Hết giờ mà chưa ai về đích
+                        ibtnPlay.setEnabled(true);
+                    }
+                };
+
+                countDownTimer.start();
             }
         });
     }
 
+    private void CapNhatDiem(int winner) {
+        if (winner == 1) {
+            scoreOne += 10;
+            scoreTwo -= 5;
+            scoreThree -= 5;
+        } else if (winner == 2) {
+            scoreOne -= 5;
+            scoreTwo += 10;
+            scoreThree -= 5;
+        } else if (winner == 3) {
+            scoreOne -= 5;
+            scoreTwo -= 5;
+            scoreThree += 10;
+        }
+        
+        // Cập nhật hiển thị
+        txtScoreOne.setText(scoreOne + "");
+        txtScoreTwo.setText(scoreTwo + "");
+        txtScoreThree.setText(scoreThree + "");
+    }
 
-    public void showDialogXoaCongViec(String tenCongViec, int id) {
-        new MaterialAlertDialogBuilder(this)
-                .setTitle("Xóa công việc")
-                .setMessage("Bạn có chắc chắn muốn xóa công việc '" + tenCongViec + "'?")
-                .setPositiveButton("Xóa", (dialog, which) -> {
-                    databaseHelper.xoaCongViec(id);
-                    Toast.makeText(this, "Đã xóa", Toast.LENGTH_SHORT).show();
-                    loadData();
-                })
-                .setNegativeButton("Hủy", null)
-                .show();
+    private void AnhXa() {
+        txtScoreOne = findViewById(R.id.txtScoreOne);
+        txtScoreTwo = findViewById(R.id.txtScoreTwo);
+        txtScoreThree = findViewById(R.id.txtScoreThree);
+        skOne = findViewById(R.id.skOne);
+        skTwo = findViewById(R.id.skTwo);
+        skThree = findViewById(R.id.skThree);
+        ibtnPlay = findViewById(R.id.ibtnPlay);
+    }
+
+    // Dừng nhạc khi thoát ứng dụng
+    @Override
+    protected void onStop() {
+        super.onStop();
+        if (mediaPlayer != null) {
+            mediaPlayer.release();
+            mediaPlayer = null;
+        }
     }
 }

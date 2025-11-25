@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Định nghĩa kích thước cố định cho ảnh -->
+    <item
+        android:width="50dp"
+        android:height="50dp">
+        
+        <!-- Lấy ảnh gốc adc và co giãn cho vừa kích thước trên -->
+        <bitmap
+            android:src="@drawable/adc"
+            android:gravity="fill" />
+    </item>
+</layer-list>

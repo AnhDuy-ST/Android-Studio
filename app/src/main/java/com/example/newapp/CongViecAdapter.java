@@ -7,16 +7,17 @@ import android.view.ViewGroup;
 import android.widget.BaseAdapter;
 import android.widget.ImageView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import java.util.List;
 
 public class CongViecAdapter extends BaseAdapter {
 
-    private MainActivity context;
+    private Context context; // Đổi thành Context chung
     private int layout;
     private List<CongViec> congViecList;
 
-    public CongViecAdapter(MainActivity context, int layout, List<CongViec> congViecList) {
+    public CongViecAdapter(Context context, int layout, List<CongViec> congViecList) {
         this.context = context;
         this.layout = layout;
         this.congViecList = congViecList;
@@ -62,13 +63,15 @@ public class CongViecAdapter extends BaseAdapter {
 
         holder.txtTenCongViec.setText(congViec.getTenCongViec());
 
-        // Bắt sự kiện cho nút Sửa và Xóa
+        // Các chức năng này tạm thời bị vô hiệu hóa vì MainActivity hiện tại là Game Cuộc Đua
+        // và không còn hỗ trợ các phương thức showDialog...
+        
         holder.imgSua.setOnClickListener(v -> {
-            context.showDialogSuaCongViec(congViec.getTenCongViec(), congViec.getId());
+             Toast.makeText(context, "Chức năng này hiện không khả dụng trong chế độ Game", Toast.LENGTH_SHORT).show();
         });
 
         holder.imgXoa.setOnClickListener(v -> {
-            context.showDialogXoaCongViec(congViec.getTenCongViec(), congViec.getId());
+             Toast.makeText(context, "Chức năng này hiện không khả dụng trong chế độ Game", Toast.LENGTH_SHORT).show();
         });
 
         return convertView;
